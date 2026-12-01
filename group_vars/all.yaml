@@ -271,6 +271,13 @@ charts:
           cpu: 2
           memory: "2000M"
 
+    # matter server for Matter over Thread devices, used by Home Assistant
+    # NOTE: Needs the OTBR playbook (`otbr.enabled`) for Thread devices
+    matter_server:
+      enabled: false
+      # image tag of ghcr.io/matter-js/matterjs-server
+      image_version: "stable"
+
     # media client
     jellyfin:
       enabled: false

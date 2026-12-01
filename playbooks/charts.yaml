@@ -1631,3 +1631,55 @@
           gateway_controller_name: "palworld-gateway"
           namespace_gateway_controller: "{{ namespace_palworld }}"
           service_protocol: "udp"
+
+    - name: Install matter-server
+      when: charts.services.matter_server.enabled
+      block:
+      - name: Create config directory on hostpath for matter-server
+        file:
+          path: "{{ charts.services.configs_dir }}/matter-server"
+          state: directory
+          mode: '0777'
+        become: true
+
+      - name: Run matter-server as a stateful set
+        # hostNetwork is true because HA and OTBR are on host network too
+        vars:
+          ansible_python_interpreter: "{{ venv_python }}"
+        kubernetes.core.k8s:
+          state: present
+          definition:
+            apiVersion: apps/v1
+            kind: StatefulSet
+            metadata:
+              name: matter-server
+              namespace: "{{ namespace_generic_services }}"
+            spec:
+              replicas: 1
+              selector:
+                matchLabels:
+                  app: matter-server
+              template:
+                metadata:
+                  labels:
+                    app: matter-server
+                spec:
+                  hostNetwork: true
+                  dnsPolicy: ClusterFirstWithHostNet
+                  containers:
+                    - name: matter-server
+                      image: "ghcr.io/matter-js/matterjs-server:{{ charts.services.matter_server.image_version }}"
+                      ports:
+                        - containerPort: 5580
+                      volumeMounts:
+                        - mountPath: /data
+                          name: data
+                  volumes:
+                    - hostPath:
+                        path: "{{ charts.services.configs_dir }}/matter-server"
+                        type: ""
+                      name: data
+
+      - debug:
+          msg: >
+            The Matter server is available at '{{ ip }}:5580'.

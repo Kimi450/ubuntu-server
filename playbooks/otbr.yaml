@@ -2,8 +2,6 @@
 - name: Install and configure OpenThread Border Router
   hosts: all
   gather_facts: True
-  vars:
-    namespace_generic_services: generic-services
   tasks:
   - name: Native install
     # https://openthread.io/guides/border-router/build-native
@@ -138,49 +136,6 @@
         - name: check ifconfig
           shell: |
             ifconfig wpan0
-
-        - name: Create config directory on hostpath for matter-server
-          file:
-            path: "{{ charts.services.configs_dir }}/matter-server"
-            state: directory
-            mode: '0777'
-          become: true
-
-        - name: run matter server as a stateful set
-          # hostNetwork is true because HA and OTBR are on host network too
-          shell: |
-            kubectl apply -f - <<EOF
-              apiVersion: apps/v1
-              kind: StatefulSet
-              metadata:
-                name: matter-server
-                namespace: {{ namespace_generic_services }}
-              spec:
-                replicas: 1
-                selector:
-                  matchLabels:
-                    app: matter-server
-                template:
-                  metadata:
-                    labels:
-                      app: matter-server
-                  spec:
-                    hostNetwork: true
-                    dnsPolicy: ClusterFirstWithHostNet
-                    containers:
-                      - name: matter-server
-                        image: ghcr.io/matter-js/matterjs-server:stable
-                        ports:
-                          - containerPort: 5580
-                        volumeMounts:
-                          - mountPath: /data
-                            name: data
-                    volumes:
-                      - hostPath:
-                          path: {{ charts.services.configs_dir }}/matter-server
-                          type: ""
-                        name: data
-            EOF
 
     vars:
       otbr_repo_dir: "{{ basics.repos_dir }}/otbr"
