@@ -1422,7 +1422,6 @@
           chart_name: librespeed
           version: "{{ charts.services.librespeed.version }}"
           # PUID={{ uid }} gives write access on the pod
-          # 568 is the default user ID, added to the groups cause why not
           set_options:
             - "{{ helm_common_general }}"
             - "{{ helm_common_persistence }}"
@@ -1432,7 +1431,6 @@
             - "resources.limits.memory={{ charts.services.librespeed.resources.limits.memory }}"
             - "persistence.config.hostPath={{ charts.services.configs_dir }}/librespeed"
             - "securityContext.container.PUID=\"{{ uid }}\""
-            - "securityContext.container.PGID=\"568\""
 
       - name: Apply gateway routes
         include_tasks: ../tasks/apply-gateway-routes.yaml
