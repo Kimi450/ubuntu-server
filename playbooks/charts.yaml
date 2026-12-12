@@ -17,6 +17,7 @@
     # of manifests for SCALE products I believe either way I dont need it:
     # - manifestManager.enabled=false
     helm_common_general:
+      - "dependencies.postgresql.operator.pgVersion=16"
       - "portal.open.enabled=false"
       - "operator.verify.enabled=false"
       - "workload.main.type=StatefulSet"
