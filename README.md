@@ -279,7 +279,7 @@ The above section will mount `/mnt/b/downloads` onto the pod as `/data-mnt/disk-
     - [Forecast.Solar](https://www.home-assistant.io/integrations/forecast_solar/)
     - [Aquarea Smart Cloud](https://github.com/wpatrik14/home-assistant-aquarea)
     - [Continuously casting dashboards](https://github.com/b0mbays/continuously_casting_dashboards)
-  - SmartThings
+  - [LocalThings](https://github.com/mbillow/localthings)
   - Speedtest.net
   - Matter
   - Radarr
